@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alignment Interview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== WELCOME ===== -->
+  <div class="screen welcome active" data-screen="welcome">
+    <div>
+      <div class="welcome-title">Alignment Interview</div>
+      <h1 class="welcome-heading">Define how AI should <em>understand you</em></h1>
+    </div>
+    <p class="welcome-desc">
+      A guided conversation that maps your values, preferences, and boundaries into a profile any AI assistant can use to align with you.
+    </p>
+    <div class="welcome-actions">
+      <button class="btn btn-primary" id="btnNewSession">Start New Interview</button>
+    </div>
+    <div class="welcome-sessions" id="sessionList" style="display:none;">
+      <div style="font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;">Previous Sessions</div>
+      <div id="sessionListItems"></div>
+    </div>
+  </div>
+
+  <!-- ===== SETUP ===== -->
+  <div class="screen setup" data-screen="setup">
+    <div class="setup-container">
+      <div>
+        <div class="setup-title">Setup</div>
+        <h2 class="setup-heading">Configure your interview</h2>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="setupName">Your Name</label>
+        <input class="form-input" type="text" id="setupName" placeholder="How the profile will refer to you" autocomplete="off">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="setupProvider">LLM Provider</label>
+          <select class="form-select" id="setupProvider">
+            <option value="openrouter">OpenRouter</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="setupModel">Model (optional)</label>
+          <input class="form-input" type="text" id="setupModel" placeholder="Uses default for provider">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="setupApiKey">API Key</label>
+        <input class="form-input" type="password" id="setupApiKey" placeholder="Paste your API key" autocomplete="off">
+      </div>
+
+      <div class="api-key-notice">
+        Your API key is stored in your browser's localStorage and sent directly to the provider's API. No backend server is involved. Your key never leaves your machine except to call the API you selected.
+      </div>
+
+      <div class="connection-test">
+        <button class="btn btn-small" id="btnTestConnection">Test Connection</button>
+        <div class="connection-status" id="connectionStatus" style="display:none;">
+          <div class="connection-dot" id="connectionDot"></div>
+          <span id="connectionText"></span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 8px;">
+        <button class="btn" id="btnBackToWelcome">Back</button>
+        <button class="btn btn-primary" id="btnBeginInterview" disabled>Begin Interview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INTERVIEW ===== -->
+  <div class="screen interview" data-screen="interview">
+    <nav class="domain-sidebar" id="domainSidebar"></nav>
+
+    <div class="interview-content">
+      <div class="interview-header">
+        <div class="interview-domain-name" id="interviewDomainName"></div>
+        <div class="interview-progress" id="interviewProgress"></div>
+      </div>
+
+      <div class="question-area" id="questionArea">
+        <!-- Domain intro (shown before first question of each domain) -->
+        <div class="domain-intro" id="domainIntro" style="display:none;">
+          <div class="domain-intro-icon" id="domainIntroIcon"></div>
+          <h2 class="domain-intro-title" id="domainIntroTitle"></h2>
+          <p class="domain-intro-desc" id="domainIntroDesc"></p>
+          <button class="btn btn-primary" id="btnStartDomain">Begin This Section</button>
+        </div>
+
+        <!-- Question display -->
+        <div id="questionDisplay" style="display:none;">
+          <div class="question-text" id="questionText"></div>
+          <div class="question-context" id="questionContext" style="display:none;"></div>
+          <textarea class="answer-textarea" id="answerTextarea" placeholder="Share your thoughts..." rows="5"></textarea>
+          <div class="answer-hint">Shift+Enter for newline &middot; Cmd+Enter to continue</div>
+        </div>
+
+        <!-- Follow-up loading -->
+        <div class="followup-loading" id="followupLoading" style="display:none;">
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+          <span>Generating follow-up questions...</span>
+        </div>
+      </div>
+
+      <div class="interview-nav">
+        <div class="nav-left">
+          <button class="btn btn-small" id="btnPrev" disabled>&larr; Back</button>
+        </div>
+        <div class="nav-center" id="navCounter"></div>
+        <div class="nav-right">
+          <button class="btn-skip btn btn-small" id="btnSkipFollowups" style="display:none;">Skip Follow-ups</button>
+          <button class="btn btn-small btn-primary" id="btnNext">Continue &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REVIEW ===== -->
+  <div class="screen review" data-screen="review">
+    <div class="review-container">
+      <div>
+        <div class="review-title">Review</div>
+        <h2 class="review-heading">Review your answers</h2>
+        <p class="review-desc">Click any domain to expand and edit your answers before generating your profile.</p>
+      </div>
+
+      <div id="reviewDomains"></div>
+
+      <div class="review-actions">
+        <button class="btn" id="btnBackToInterview">Back to Interview</button>
+        <button class="btn btn-primary" id="btnGenerateProfile">Generate Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SYNTHESIZING ===== -->
+  <div class="screen synthesizing" data-screen="synthesizing">
+    <div class="synth-spinner"></div>
+    <h2 class="synth-title">Synthesizing your profile</h2>
+    <div class="synth-status" id="synthStatus">Analyzing your responses...</div>
+    <div class="synth-steps" id="synthSteps">
+      <div class="synth-step" data-step="universal">
+        <span class="synth-step-icon">&middot;</span>
+        <span>Universal Alignment Profile</span>
+      </div>
+      <div class="synth-step" data-step="soul">
+        <span class="synth-step-icon">&middot;</span>
+        <span>SOUL.md Section</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PREVIEW ===== -->
+  <div class="screen preview" data-screen="preview">
+    <div class="preview-container">
+      <div class="preview-header">
+        <h2 class="preview-title">Your Alignment Profile</h2>
+        <div class="preview-tabs">
+          <button class="preview-tab active" data-tab="universal">Universal Profile</button>
+          <button class="preview-tab" data-tab="soul">SOUL.md Section</button>
+        </div>
+      </div>
+
+      <div class="preview-content" id="previewContent">
+        <div class="preview-pane active" data-pane="universal" id="previewUniversal"></div>
+        <div class="preview-pane" data-pane="soul" id="previewSoul"></div>
+      </div>
+
+      <div class="preview-actions">
+        <button class="btn" id="btnBackToReview">Back to Review</button>
+        <button class="btn" id="btnCopyProfile">Copy to Clipboard</button>
+        <button class="btn" id="btnDownloadProfile">Download .md</button>
+        <button class="btn btn-primary" id="btnExport">Export Options</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXPORT ===== -->
+  <div class="screen export" data-screen="export">
+    <div>
+      <div class="export-title">Export</div>
+      <h2 class="export-heading">Take your profile with you</h2>
+    </div>
+
+    <div class="export-cards">
+      <div class="export-card">
+        <div class="export-card-title">Universal Profile</div>
+        <div class="export-card-desc">
+          Full alignment profile with all sections. Share with any AI assistant, paste into system prompts, or save for reference.
+        </div>
+        <div class="export-card-actions">
+          <button class="btn btn-small" id="btnCopyUniversal">Copy</button>
+          <button class="btn btn-small" id="btnDownloadUniversal">Download .md</button>
+        </div>
+      </div>
+
+      <div class="export-card">
+        <div class="export-card-title">SOUL.md Section</div>
+        <div class="export-card-desc">
+          Compact alignment section designed for OpenClaw's SOUL.md. Paste directly under <code>## Human Alignment</code>.
+        </div>
+        <div class="export-card-actions">
+          <button class="btn btn-small" id="btnCopySoul">Copy</button>
+          <button class="btn btn-small" id="btnDownloadSoul">Download .md</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+      <button class="btn" id="btnBackToPreview">Back to Preview</button>
+      <button class="btn btn-danger" id="btnStartOver">Start Over</button>
+    </div>
+  </div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script type="module" src="js/app.js"></script>
+
+</body>
+</html>

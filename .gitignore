@@ -1,0 +1,14 @@
+# Generated profile outputs (personal data)
+*-alignment-profile.md
+*-soul-section.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
