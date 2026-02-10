@@ -1,10 +1,14 @@
 # Alignment Interview
 
+**[Try it live](https://kcdjmaxx.github.io/Alignment-generator/)**
+
 A browser-based tool that interviews you about your values, preferences, and boundaries, then synthesizes the results into an alignment profile any AI assistant can use to understand how to work with you.
 
 ## Quick Start
 
-1. Open `index.html` in your browser
+1. **[Use the hosted version](https://kcdjmaxx.github.io/Alignment-generator/)** — no install needed
+
+   Or run locally by opening `index.html` in your browser
 
    If buttons don't respond, run a local server instead:
    ```bash
